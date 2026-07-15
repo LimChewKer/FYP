@@ -1,0 +1,88 @@
+Sales User Guide
+
+Flow: Sales Order > Invoice
+
+Sales Order (Sales > Transaction > Sales Order)
+
+Purpose: internal document which lists buyer and sales quantity for a given purchase.
+
+
+1. Click NEW.
+
+
+2. Input CUST PO NO.
+3. Select CUST CODE.
+
+
+4. Select PROD CODE.
+5. Input ORDER QTY.
+6. Click ADD.
+7. Repeat Step 4 to 6 to add more items.
+8. Click SAVE.
+
+9. Select Sales Order and click Post to DR, the info will posted to Delivery Request (Sales > Activities > Delivery Request)
+
+
+
+Delivery Request (Sales > Activities > Delivery Request)
+
+Purpose: Based on Sales Order, deliver request to production to produce sales item
+
+
+Invoice (Sales > Transaction > Invoice)
+
+Purpose: time-stamped commercial document that itemizes and records a transaction between a buyer and a seller.
+
+
+1. Click New.
+
+
+2. Select CUST CODE.
+
+
+3. Click SO NO.
+
+
+
+4. Select SO NO.
+5. Click ALL.
+
+
+6. Click SAVE.
+
+
+7. After added shipment, select invoice and click Post.
+
+8. Click print button to print out.
+
+
+
+
+
+
+
+
+Packing List (Sales > Transaction > Packing List)
+
+Purpose: document used in international trade. It provides the exporter, international freight forwarder, and ultimate consignee with information about the shipment, including how it's packed, the dimensions and weight of each package, and the marks and numbers that are noted on the outside of the boxes.
+
+
+1. Click NEW.
+
+
+
+2. Untick DO NO box, to select Invoice No..
+3. Fill in necessary info.
+4. After choosing Inv no., invoice item will auto show in the table. Click ADD button to add in extra item.
+
+
+
+5. Click DELETE button to remove unwanted item.
+6. Click SAVE CHANGES to save after finish editing.
+7. Click SAVE.
+
+
+
+8. Tick Packing List and click PRINT.
+
+

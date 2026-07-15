@@ -1,0 +1,23 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# .NET build files
+bin/
+obj/
+**/bin/
+**/obj/
+
+# Debug/build outputs
+*.pdb
+
+# Environment variables and secrets
+.env
+.env.*
+secrets.json
+
+# Operating system
+Thumbs.db
+.DS_Storeappsettings.Development.json
+appsettings.Development.json

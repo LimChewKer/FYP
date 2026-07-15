@@ -1,0 +1,61 @@
+Production User Guide
+
+Flow: Work Order > Issue to Production > Finished Goods Receipt
+
+Delivery Request (Sales > Activities > Delivery Request)
+
+Purpose: Based on Sales Order, deliver request to production to produce sales item
+
+
+
+
+Maintain Product Definition Data (Planning > Master > Product Definition)
+
+
+Work Order (Planning > Transaction > Work Order)
+
+
+1. Click NEW.
+
+
+2. Select DELIVERY REQ NO., if no DR linked can select PRODUCT DEF CODE.
+3. Input SCHEDULE QTY.
+4. Select START DATE and tick START FROM START DATE.
+5. Click PROCESS.
+6. Click SAVE.
+7. Click CANCEL to back to the first page.
+
+
+8. Tick WO and click PRINT.
+
+
+
+
+
+Finished Goods (Production > Transaction > Finished Goods Receipt)
+
+1. Click NEW.
+
+
+2. Key in Work Order
+
+3. Key in FG QTY.
+
+4. Select Expiry Date.
+
+5. Click Material Required.
+
+
+
+
+
+6. Apply raw material.
+
+
+
+7. Save the transaction. The stock will update to inventory.
+
+
+
+8. The transaction can be view from main page.
+

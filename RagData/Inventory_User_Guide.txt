@@ -1,0 +1,167 @@
+Inventory User Guide
+
+Good Receipt Note (GRN)(Inventory > Transaction > Good Receipt Note)
+
+Purpose: record used to confirm all goods received in the Warehouse/Store. GRN can be generated with respect to a Purchase Order.
+
+
+1. Click New.
+
+
+2. Input DO NO.
+3. Select PO NO.
+
+
+4. Select PO NO. and click SELECT.
+
+
+5. Tick All and click SELECT.
+
+
+
+6. Click Save.
+
+
+7. Click OK to post transaction.
+
+
+8. Tick GRN and click Print to print transaction.
+
+Cycle Count (Inventory > Cylcle Count > Cycle Count View)
+
+
+
+
+1) Click NEW
+
+
+2) Select DATE AS, this is the date of doing stock count.
+
+3) Input REMARK.
+
+4) Select WAREHOUSE.
+
+5) Click GENERATE, this will generate real time stock qty based on the DATE AS.
+
+For example, item A has 100 stock qty in 30 July, item B has 50 stock qty in 1 August. DO shipped out item A 70 qty, item B 20 qty at 2 August.
+Stock Count Report is generated at 2 August, DATE AS set as 31 July.
+
+Stock Count Report will show item A with system qty 30, no info for item B.
+
+6) Click SAVE.
+
+
+
+7) Select cycle count and click PRINT. Pass the report to stock keeper to perform stock count.
+
+
+8) After finish stock count, select cycle count and click UPDATE.
+
+
+
+9) Choose Item Code and input NEW QTY, and click UPDATE.
+
+10) Repeat Step 10 for every stock item.
+
+11) Click SAVE.
+
+
+
+12) Select cycle count and click PRINT VR.
+
+
+
+13) After cycle count approved, select cycle count and click Approve.
+
+System will base on this cycle count physical qty to auto update stock balance. For example, item A has 100 stock qty in 30 July. DO shipped out item A 70 qty, item B 20 qty at 2 August. Stock Count Report is generated at 1 August, DATE AS set as 31 July. Stock Count Report show item A 100 system qty, but in real only 90 qty, user input physical qty 90. Stock Count Report is updated and approved at 3 August.
+
+System based on this cycle count physical qty (90) to update Item A stock qty to 90, but in real it should left 20.
+
+*Cycle Count Report stock qty is based on the date time of this report created. Any change of stock qty inside transactions which happen during stock count will not be captured. Strongly advise to prohibit any transaction during stock count.
+
+Lot Number Tracking (Inventory > Inquiry > Lot Number Tracking)
+
+1. Lot number for traceability from sales, inventory, production and purchasing
+
+
+
+
+Trace stock on hand quantity (Inventory > Inquiry > Item Balance & Item Location)
+
+1. Trace stock on hand.
+
+
+Packing List (Sales > Transaction > Packing List)
+
+Purpose: document used in international trade. It provides the exporter, international freight forwarder, and ultimate consignee with information about the shipment, including how it's packed, the dimensions and weight of each package, and the marks and numbers that are noted on the outside of the boxes.
+
+
+1. Click NEW.
+
+
+2. Untick DO NO box, to select Invoice No..
+3. Fill in necessary info.
+4. After choosing Inv no., invoice item will auto show in the table. Click ADD button to add in extra item.
+
+
+
+5. Click DELETE button to remove unwanted item.
+6. Click SAVE CHANGES to save after finish editing.
+7. Click SAVE.
+
+
+8. Tick Packing List and click PRINT.
+
+Issue To Production (Production > Transaction > Issue To Production)
+
+Purpose: based on work order, issue material to production site to undergo daily production.
+
+
+1. Click NEW.
+
+
+2. Select WORK ORDER.
+3. Click SEARCH.
+
+
+4. Input TO ISSUE.
+5. Click APPLY.
+6. Repeat Step 2 to 5 to choose process which need raw material.
+
+
+7. Click SAVE.
+
+
+
+8. Click OK.
+
+
+9. Tick data and click PRINT.
+
+
+
+Finished Good Receipt (Production >Transaction >Finished Good Receipt)
+
+Purpose: Transfer Finished Goods produced from production site to warehouse.
+
+
+1. Click NEW.
+
+
+2. Select OPERATOR.
+
+3. Select WORK ORDER.
+4. Click SEARCH.
+
+
+5. Input QTY.
+6. Click APPLY.
+
+
+7. Click SAVE.
+
+
+8. Click OK.
+
+
+9. Tick data and click PRINT.

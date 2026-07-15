@@ -1,0 +1,76 @@
+Procurement User Guide
+
+Flow: Purchase Order > Goods Receipt Note > Purchase Invoice
+
+Purchase Order (PO) (Procurement > Transaction > Purchase Order)
+
+Purpose: commercial source document that is issued by a business' purchasing department when placing an order with the business' vendors
+
+
+1. Click New.
+
+
+2. Select Vendor.
+
+
+3. Select Item Code, key in Purchase quantity.
+4. Click Save.
+
+
+
+5. Tick PO and click Print.
+
+
+Good Receipt Note (GRN)(Inventory > Transaction > Good Receipt Note)
+
+Purpose: record used to confirm all goods received in the Warehouse/Store. GRN can be generated with respect to a Purchase Order.
+
+
+1. Click New.
+
+
+2. Input DO NO.
+3. Select PO NO.
+
+
+4. Select PO NO. and click SELECT.
+
+
+5. Tick All and click SELECT.
+
+
+
+6. Click Save.
+
+
+7. Click OK to post transaction.
+
+
+8. Tick GRN and click Print to print transaction.
+
+Purchase Invoice (PI) (Procurement > Transaction > Purchase Invoice)
+
+Purpose: issued by the purchaser of goods and services, confirming that the order is indeed valid and has been fulfilled by the seller. This invoice is created after the purchase order which is issued by the purchaser to the seller.
+
+
+1. Click New.
+
+
+2. Input Vendor Inv No.
+3. Choose Vendor Code.
+
+
+4. Click Good Receipt List.
+
+
+5. Tick GRN and click SELECT.
+
+
+
+6. Click Save and OK to post transaction.
+
+
+
+7. Also can Tick Purchase invoice in view page and click Post.
+
+

@@ -1,0 +1,990 @@
+@page "/ai"
+@rendermode InteractiveServer
+@implements IDisposable
+
+@using ErpTranslateNluRagApp.Services
+@using Microsoft.JSInterop
+
+@inject UnifiedAssistantService Assistant
+@inject IJSRuntime JS
+
+<div style="position:relative; min-height:calc(100vh - 56px); background:#f7f4fb;">
+
+    <div style="
+        position:fixed;
+        right:20px;
+        bottom:20px;
+        width:340px;
+        height:@(IsCollapsed ? "110px" : "520px");
+        background:#121b45;
+        border-radius:12px;
+        overflow:hidden;
+        box-shadow:0 12px 28px rgba(0,0,0,0.28);
+        border:1px solid rgba(255,255,255,0.08);
+        z-index:9999;
+        display:flex;
+        flex-direction:column;
+        transition:height 220ms ease;
+        cursor:@(IsCollapsed ? "pointer" : "default");"
+        @onclick="HandlePanelClick">
+
+        <div style="
+            flex:0 0 auto;
+            background:#091238;
+            color:white;
+            padding:12px 14px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            font-size:15px;
+            font-weight:600;
+            border-bottom:1px solid rgba(255,255,255,0.08);">
+            <span>ERP Chatbot</span>
+
+            @if (!IsCollapsed)
+            {
+                <button @onclick="CollapseAssistant"
+                        @onclick:stopPropagation="true"
+                        title="Collapse chatbot"
+                        style="
+                            width:24px;
+                            height:24px;
+                            border:none;
+                            border-radius:999px;
+                            cursor:pointer;
+                            font-size:12px;
+                            font-weight:700;
+                            background:rgba(255,255,255,0.12);
+                            color:white;">
+                    X
+                </button>
+            }
+        </div>
+
+        <div style="
+            flex:1 1 auto;
+            min-height:0;
+            display:flex;
+            flex-direction:column;
+            background:linear-gradient(180deg, #182252 0%, #121a42 100%);">
+
+            <div style="
+                flex:1 1 auto;
+                min-height:0;
+                display:flex;
+                flex-direction:column;
+                gap:10px;
+                padding:10px 10px 0 10px;
+                overflow:hidden;">
+
+                <div style="
+                    position:relative;
+                    flex:0 0 auto;
+                    width:110px;
+                    height:110px;
+                    margin:0 auto;
+                    border-radius:999px;
+                    overflow:visible;">
+
+                    <div id="avatarShell"
+                         style="
+                            position:relative;
+                            width:110px;
+                            height:110px;
+                            border-radius:999px;
+                            overflow:hidden;
+                            border:1px solid rgba(255,255,255,0.18);
+                            background:radial-gradient(circle at center, #4e5776 0%, #323b61 60%, #242b49 100%);
+                            display:flex;
+                            align-items:center;
+                            justify-content:center;
+                            pointer-events:none;
+                            transition:box-shadow 180ms ease, transform 180ms ease, filter 180ms ease;
+                            box-shadow:@(IsRecording ? "0 0 0 4px rgba(255,107,107,0.28)" : "0 0 0 0 transparent");">
+                        <div id="avatarProcessing"
+                             style="
+                                position:absolute;
+                                left:50%;
+                                top:50%;
+                                width:52px;
+                                height:12px;
+                                transform:translate(-50%, -50%);
+                                display:flex;
+                                align-items:center;
+                                justify-content:space-between;
+                                opacity:0;
+                                z-index:3;
+                                pointer-events:none;
+                                transition:opacity 160ms ease;">
+                            <span class="avatar-dot" style="width:8px; height:8px; border-radius:999px; background:rgba(255,255,255,0.86);"></span>
+                            <span class="avatar-dot" style="width:8px; height:8px; border-radius:999px; background:rgba(255,255,255,0.86);"></span>
+                            <span class="avatar-dot" style="width:8px; height:8px; border-radius:999px; background:rgba(255,255,255,0.86);"></span>
+                        </div>
+                        <div id="avatarMouth"
+                             style="
+                                position:absolute;
+                                left:50%;
+                                top:69%;
+                                width:16px;
+                                height:4px;
+                                transform:translate(-50%, -50%);
+                                border-radius:999px;
+                                background:rgba(40,18,18,0.0);
+                                box-shadow:none;
+                                z-index:2;
+                                pointer-events:none;
+                                transition:height 80ms linear, width 80ms linear, background 80ms linear, opacity 80ms linear;
+                                opacity:0;">
+                        </div>
+                        <canvas id="avatarCanvas"
+                                style="width:100%; height:100%; display:block; position:relative; z-index:1; pointer-events:none; touch-action:none; background:transparent;">
+                        </canvas>
+                        </div>
+
+                    @if (ShowThoughtBubble)
+                    {
+                        <div style="
+                            position:absolute;
+                            left:-58px;
+                            top:2px;
+                            width:62px;
+                            height:46px;
+                            pointer-events:none;
+                            z-index:6;
+                            animation:thoughtPop 180ms ease-out;">
+                            <div style="
+                                position:absolute;
+                                left:3px;
+                                top:6px;
+                                width:46px;
+                                height:34px;
+                                border-radius:999px;
+                                background:white;
+                                box-shadow:
+                                    -9px 7px 0 -2px white,
+                                    0 -8px 0 -2px white,
+                                    12px -5px 0 -4px white,
+                                    12px 8px 0 -5px white,
+                                    0 4px 12px rgba(0,0,0,0.22);
+                                display:flex;
+                                align-items:center;
+                                justify-content:center;
+                                color:#182252;
+                                font-size:21px;">
+                                @ThoughtEmoji
+                            </div>
+                            <span style="
+                                position:absolute;
+                                right:5px;
+                                bottom:9px;
+                                width:10px;
+                                height:10px;
+                                border-radius:999px;
+                                background:white;
+                                box-shadow:0 3px 8px rgba(0,0,0,0.18);"></span>
+                            <span style="
+                                position:absolute;
+                                right:-7px;
+                                bottom:1px;
+                                width:7px;
+                                height:7px;
+                                border-radius:999px;
+                                background:white;
+                                box-shadow:0 3px 8px rgba(0,0,0,0.18);"></span>
+                        </div>
+                    }
+
+                    <button @onclick="ToggleTts"
+                            title="Toggle text to speech"
+                            style="
+                                position:absolute;
+                                right:-6px;
+                                bottom:-6px;
+                                width:40px;
+                                height:40px;
+                                border:none;
+                                border-radius:999px;
+                                cursor:pointer;
+                                font-size:10px;
+                                font-weight:700;
+                                line-height:1.1;
+                                z-index:5;
+                                background:@(IsTtsEnabled ? "#4dd0e1" : "#7a7df9");
+                                color:white;
+                                box-shadow:0 6px 16px rgba(0,0,0,0.28);">
+                        @(IsTtsEnabled ? "TTS" : "OFF")
+                    </button>
+                </div>
+
+                <div style="
+                    flex:0 0 auto;
+                    text-align:center;
+                    font-size:11px;
+                    color:rgba(255,255,255,0.78);">
+                    @(IsTtsEnabled ? "Assistant voice is on" : "Assistant voice is off")
+                </div>
+
+                <div id="chatHistoryBox"
+                     style="
+                        flex:1 1 auto;
+                        min-height:0;
+                        overflow-y:auto;
+                        display:flex;
+                        flex-direction:column;
+                        gap:10px;
+                        padding-bottom:10px;">
+                    @foreach (var msg in ChatHistory)
+                    {
+                        <div style="display:flex; justify-content:@(msg.Role == "user" ? "flex-end" : "flex-start");">
+                            <div style="
+                                    max-width:82%;
+                                    padding:10px 12px;
+                                    border-radius:12px;
+                                    font-size:12px;
+                                    line-height:1.45;
+                                    white-space:pre-wrap;
+                                    word-break:break-word;
+                                    color:white;
+                                    background:@(msg.Role == "user" ? "#414965" : "#2e3656");
+                                    border-bottom-right-radius:@(msg.Role == "user" ? "4px" : "12px");
+                                    border-bottom-left-radius:@(msg.Role == "user" ? "12px" : "4px");">
+                                @msg.Content
+
+                                @if (!string.IsNullOrWhiteSpace(msg.SourcePdfUrl))
+                                {
+                                    <div style="
+                                            margin-top:10px;
+                                            padding-top:8px;
+                                            border-top:1px solid rgba(255,255,255,0.12);">
+                                        <a href="@msg.SourcePdfUrl"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           style="
+                                            display:inline-flex;
+                                            align-items:center;
+                                            justify-content:center;
+                                            gap:6px;
+                                            max-width:100%;
+                                            padding:6px 10px;
+                                            border-radius:999px;
+                                            background:rgba(158,231,255,0.12);
+                                            border:1px solid rgba(158,231,255,0.35);
+                                            white-space:nowrap;
+                                            overflow:hidden;
+                                            text-overflow:ellipsis;
+                                            color:#9ee7ff;
+                                            font-weight:700;
+                                            text-decoration:none;">
+                                            <span style="
+                                                    overflow:hidden;
+                                                    text-overflow:ellipsis;">
+                                                Open @(msg.SourcePdfLabel ?? "(PDF)")
+                                            </span>
+                                        </a>
+                                    </div>
+                                }
+
+                                @if (msg.Form is not null)
+                                {
+                                    <div style="
+                                            margin-top:10px;
+                                            padding:10px;
+                                            border-radius:10px;
+                                            background:rgba(255,255,255,0.06);
+                                            border:1px solid rgba(255,255,255,0.08);">
+                                        <div style="
+                                                font-size:11px;
+                                                font-weight:700;
+                                                color:#cdd5ff;
+                                                margin-bottom:8px;">
+                                            @msg.Form.Title
+                                        </div>
+
+                                        @foreach (var field in msg.Form.Fields)
+                                        {
+                                            <div style="margin-bottom:8px;">
+                                                <div style="
+                                                        font-size:10px;
+                                                        color:rgba(255,255,255,0.72);
+                                                        margin-bottom:4px;">
+                                                    @field.Label
+                                                </div>
+                                                <input @bind="field.Value"
+                                                       @bind:event="oninput"
+                                                       type="@field.InputType"
+                                                       placeholder="@field.Placeholder"
+                                                       style="
+                                                            width:100%;
+                                                            height:32px;
+                                                            border:none;
+                                                            outline:none;
+                                                            border-radius:8px;
+                                                            padding:0 10px;
+                                                            font-size:12px;
+                                                            background:rgba(255,255,255,0.08);
+                                                            color:white;" />
+                                            </div>
+                                        }
+
+                                        <button @onclick="() => SubmitDynamicFormAsync(msg.Form)"
+                                                style="
+                                                    width:100%;
+                                                    height:34px;
+                                                    border:none;
+                                                    border-radius:8px;
+                                                    cursor:pointer;
+                                                    font-size:11px;
+                                                    font-weight:700;
+                                                    background:#5968a8;
+                                                    color:white;">
+                                            @msg.Form.SubmitLabel
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div style="
+                flex:0 0 auto;
+                padding:10px;
+                border-top:1px solid rgba(255,255,255,0.08);
+                background:rgba(9,18,56,0.92);">
+                @if (SuggestedOptions.Count > 0)
+                {
+                    <div style="
+                        display:flex;
+                        gap:6px;
+                        overflow-x:auto;
+                        padding:0 2px 8px 2px;
+                        scrollbar-width:thin;">
+                        @foreach (var option in SuggestedOptions)
+                        {
+                            <button @onclick="() => RunSuggestedOptionAsync(option)"
+                                    @onclick:stopPropagation="true"
+                                    disabled="@IsProcessing"
+                                    title="@option"
+                                    style="
+                                        flex:0 0 auto;
+                                        max-width:190px;
+                                        height:30px;
+                                        padding:0 10px;
+                                        border-radius:999px;
+                                        border:1px solid rgba(158,231,255,0.28);
+                                        background:rgba(158,231,255,0.10);
+                                        color:#b8f0ff;
+                                        font-size:11px;
+                                        font-weight:700;
+                                        cursor:@(IsProcessing ? "not-allowed" : "pointer");
+                                        opacity:@(IsProcessing ? "0.55" : "1");
+                                        white-space:nowrap;
+                                        overflow:hidden;
+                                        text-overflow:ellipsis;">
+                                @option
+                            </button>
+                        }
+                    </div>
+                }
+
+                <div style="
+                    display:grid;
+                    grid-template-columns:42px 1fr 42px;
+                    gap:8px;
+                    align-items:center;
+                    background:rgba(255,255,255,0.06);
+                    border:1px solid rgba(255,255,255,0.08);
+                    border-radius:12px;
+                    padding:6px;">
+
+                    <button @onclick="ToggleInputMic"
+                            disabled="@IsProcessing"
+                            title="Toggle input microphone"
+                            style="
+                                width:38px;
+                                height:38px;
+                                border:none;
+                                border-radius:999px;
+                                cursor:@(IsProcessing ? "not-allowed" : "pointer");
+                                font-size:10px;
+                                font-weight:700;
+                                opacity:@(IsProcessing ? "0.65" : "1");
+                                background:@(IsRecording ? "#ff6b6b" : "#7a7df9");
+                                color:white;">
+                        @(IsRecording ? "REC" : "MIC")
+                    </button>
+
+                    <input @bind="Input"
+                           disabled="@IsProcessing"
+                           @bind:event="oninput"
+                           @onkeydown="HandleKeyDown"
+                           placeholder="Talk naturally about orders, invoices, or inventory"
+                           style="
+                                height:38px;
+                                border:none;
+                                outline:none;
+                                border-radius:10px;
+                                padding:0 12px;
+                                font-size:13px;
+                                background:rgba(255,255,255,0.03);
+                                color:white;" />
+
+                    <button @onclick="RunUnifiedAssistantAsync"
+                            disabled="@IsProcessing"
+                            style="
+                                width:38px;
+                                height:38px;
+                                border:none;
+                                border-radius:999px;
+                                cursor:@(IsProcessing ? "not-allowed" : "pointer");
+                                font-size:12px;
+                                opacity:@(IsProcessing ? "0.65" : "1");
+                                background:#2f3b66;
+                                color:white;">
+                        @(IsProcessing ? "..." : "Send")
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        @if (IsCollapsed)
+        {
+            <div style="
+                position:absolute;
+                left:0;
+                right:0;
+                bottom:0;
+                top:49px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                padding:10px 14px;
+                background:rgba(9,18,56,0.94);
+                color:rgba(255,255,255,0.88);
+                font-size:12px;
+                text-align:center;
+                z-index:20;">
+                Click anywhere to expand
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    @@keyframes thoughtPop {
+        from {
+            opacity: 0;
+            transform: translateY(4px) scale(0.86);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+</style>
+
+<script src="/js/erp-avatar-babylon.js?v=20260513d"></script>
+<script src="/js/speech.js?v=20260511f"></script>
+
+@code {
+    public class ChatMessage
+    {
+        public string Role { get; set; } = "";
+        public string Content { get; set; } = "";
+        public string? SourcePdfName { get; set; }
+        public string? SourcePdfUrl { get; set; }
+        public string? SourcePdfLabel { get; set; }
+        public UnifiedAssistantForm? Form { get; set; }
+    }
+
+    public class SpeechCallback
+    {
+        private readonly Action<string> _onText;
+        private readonly Action _onMicStopped;
+
+        public SpeechCallback(Action<string> onText, Action onMicStopped)
+        {
+            _onText = onText;
+            _onMicStopped = onMicStopped;
+        }
+
+        [JSInvokable]
+        public void ReceiveText(string value)
+        {
+            _onText.Invoke(value);
+        }
+
+        [JSInvokable]
+        public void MicStopped()
+        {
+            _onMicStopped.Invoke();
+        }
+    }
+
+    private string Input = "";
+    private bool IsRecording = false;
+    private bool IsTtsEnabled = false;
+    private bool IsCollapsed = false;
+    private bool IsProcessing = false;
+    private bool AvatarReady = false;
+    private bool ShowThoughtBubble = false;
+    private string ThoughtEmoji = "🙂";
+    private string LastAiText = "";
+    private List<ChatMessage> ChatHistory = new();
+    private List<string> SuggestedOptions = new();
+    private ConversationContext Conversation = new();
+
+    private SpeechCallback? speechCallback;
+    private DotNetObjectReference<SpeechCallback>? objRef;
+    private CancellationTokenSource? thoughtBubbleCts;
+
+    protected override void OnInitialized()
+    {
+        var welcome = Assistant.CreateWelcome();
+        ChatHistory.Add(new ChatMessage
+        {
+            Role = "assistant",
+            Content = welcome.Reply
+        });
+        SuggestedOptions = NormalizeSuggestedOptions(welcome.SuggestedOptions);
+
+        speechCallback = new SpeechCallback(
+            text =>
+            {
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    Input = string.IsNullOrWhiteSpace(Input) ? text : $"{Input} {text}";
+                    InvokeAsync(StateHasChanged);
+                }
+            },
+            () =>
+            {
+                IsRecording = false;
+                InvokeAsync(StateHasChanged);
+            });
+
+        objRef = DotNetObjectReference.Create(speechCallback);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender || !AvatarReady)
+        {
+            AvatarReady = await EnsureAvatarReadyAsync();
+            if (AvatarReady)
+            {
+                await SafeInvokeVoidAsync("avatarAssistant.setMood", "idle");
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        thoughtBubbleCts?.Cancel();
+        thoughtBubbleCts?.Dispose();
+        objRef?.Dispose();
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await RunUnifiedAssistantAsync();
+    }
+
+    private void CollapseAssistant()
+    {
+        IsCollapsed = true;
+    }
+
+    private void HandlePanelClick()
+    {
+        if (IsCollapsed)
+        {
+            IsCollapsed = false;
+        }
+    }
+
+    private Task ToggleTts()
+    {
+        IsTtsEnabled = !IsTtsEnabled;
+        return Task.CompletedTask;
+    }
+
+    private async Task ToggleInputMic()
+    {
+        if (objRef is null)
+            return;
+
+        if (!IsRecording)
+        {
+            await EnsureAvatarReadyAsync();
+            await JS.InvokeVoidAsync("speech.startSTT", objRef, null);
+            await SafeInvokeVoidAsync("avatarAssistant.setMood", "listening");
+            IsRecording = true;
+            await FlushUiAsync();
+        }
+        else
+        {
+            await JS.InvokeVoidAsync("speech.stopSTT");
+            await SafeInvokeVoidAsync("avatarAssistant.setMood", "idle");
+            IsRecording = false;
+            await FlushUiAsync();
+        }
+    }
+
+    private async Task RunUnifiedAssistantAsync()
+    {
+        await RunUnifiedAssistantAsync(null);
+    }
+
+    private async Task RunUnifiedAssistantAsync(string? overrideInput)
+    {
+        var textToSend = string.IsNullOrWhiteSpace(overrideInput) ? Input : overrideInput;
+
+        if (string.IsNullOrWhiteSpace(textToSend))
+        {
+            ChatHistory.Add(new ChatMessage
+            {
+                Role = "assistant",
+                Content = "Please enter a message first."
+            });
+            await SafeInvokeVoidAsync("avatarAssistant.reactToResult", "error");
+            await ScrollToBottom();
+            return;
+        }
+
+        var currentInput = textToSend.Trim();
+        ChatHistory.Add(new ChatMessage
+        {
+            Role = "user",
+            Content = currentInput
+        });
+
+        ShowThoughtBubbleForPrompt(currentInput);
+        await SafeInvokeVoidAsync("avatarAssistant.reactToUserPunctuation", currentInput);
+        await Task.Delay(GetPunctuationEmotionDelay(currentInput));
+        await BeginProcessingAsync();
+        await ScrollToBottom();
+
+        UnifiedAssistantResult result;
+        try
+        {
+            result = await Assistant.ProcessAsync(currentInput, Conversation);
+        }
+        finally
+        {
+            await EndProcessingAsync();
+        }
+
+        LastAiText = result.Reply;
+
+        ChatHistory.Add(new ChatMessage
+        {
+            Role = "assistant",
+            Content = LastAiText,
+            SourcePdfName = result.SourcePdfName,
+            SourcePdfUrl = result.SourcePdfUrl,
+            SourcePdfLabel = result.SourcePdfLabel,
+            Form = result.Form
+        });
+
+        if (!string.IsNullOrWhiteSpace(result.Category))
+            Conversation.CurrentCategory = result.Category;
+
+        if (!string.IsNullOrWhiteSpace(result.Action))
+            Conversation.CurrentAction = result.Action;
+
+        if (result.SmartQuery is not null &&
+            (string.Equals(result.SmartQuery.QueryMode, "report", StringComparison.OrdinalIgnoreCase) ||
+             !string.IsNullOrWhiteSpace(result.SmartQuery.ReportType)))
+        {
+            Conversation.LastSmartQuery = result.SmartQuery;
+        }
+
+        SuggestedOptions = NormalizeSuggestedOptions(result.SuggestedOptions);
+
+        await SafeInvokeVoidAsync("avatarAssistant.reactToResult", result.AvatarReaction);
+
+        if (IsTtsEnabled && !string.IsNullOrWhiteSpace(LastAiText))
+        {
+            await JS.InvokeVoidAsync("speech.startTTS", LastAiText, "en-US");
+        }
+
+        Input = "";
+        await ScrollToBottom();
+    }
+
+    private static int GetPunctuationEmotionDelay(string message)
+    {
+        var trimmed = message.TrimEnd();
+        if (trimmed.EndsWith('!') || trimmed.EndsWith('?'))
+        {
+            return 900;
+        }
+
+        return 520;
+    }
+
+    private async Task SubmitDynamicFormAsync(UnifiedAssistantForm form)
+    {
+        var filledFields = form.Fields
+            .Where(field => !string.IsNullOrWhiteSpace(field.Value))
+            .ToList();
+
+        if (filledFields.Count == 0)
+        {
+            ChatHistory.Add(new ChatMessage
+            {
+                Role = "assistant",
+                Content = "Please fill at least one field before preparing the ERP request."
+            });
+
+            await SafeInvokeVoidAsync("avatarAssistant.reactToResult", "error");
+            await ScrollToBottom();
+            return;
+        }
+
+        var payloadLines = new List<string>
+        {
+            $"ERP request draft",
+            $"Category: {form.Category}",
+            $"Action: {form.Action}"
+        };
+
+        payloadLines.AddRange(filledFields.Select(field => $"{field.Label}: {field.Value.Trim()}"));
+
+        ChatHistory.Add(new ChatMessage
+        {
+            Role = "user",
+            Content = string.Join("\n", payloadLines)
+        });
+
+        await BeginProcessingAsync();
+        await ScrollToBottom();
+
+        UnifiedAssistantSubmissionResult submissionResult;
+        try
+        {
+            submissionResult = await Assistant.SubmitFormAsync(form);
+        }
+        finally
+        {
+            await EndProcessingAsync();
+        }
+
+        var replyLines = new List<string>
+        {
+            submissionResult.Success ? "Dummy ERP submission succeeded." : "Dummy ERP submission failed.",
+            "",
+            submissionResult.Message
+        };
+
+        if (submissionResult.Details.Any())
+        {
+            replyLines.Add("");
+            replyLines.Add("Submitted values:");
+            replyLines.AddRange(submissionResult.Details.Select(detail => $"- {detail}"));
+        }
+
+        var assistantReply = string.Join("\n", replyLines);
+
+        ChatHistory.Add(new ChatMessage
+        {
+            Role = "assistant",
+            Content = assistantReply
+        });
+
+        LastAiText = assistantReply;
+        SuggestedOptions = BuildFormSubmitSuggestions(form);
+
+        await SafeInvokeVoidAsync("avatarAssistant.reactToResult", submissionResult.Success ? "database-success" : "error");
+
+        if (IsTtsEnabled)
+        {
+            await JS.InvokeVoidAsync("speech.startTTS", assistantReply, "en-US");
+        }
+
+        await ScrollToBottom();
+    }
+
+    private async Task RunSuggestedOptionAsync(string option)
+    {
+        if (IsProcessing || string.IsNullOrWhiteSpace(option))
+        {
+            return;
+        }
+
+        await RunUnifiedAssistantAsync(option);
+    }
+
+    private void ShowThoughtBubbleForPrompt(string message)
+    {
+        thoughtBubbleCts?.Cancel();
+        thoughtBubbleCts?.Dispose();
+        thoughtBubbleCts = new CancellationTokenSource();
+
+        ThoughtEmoji = GetThoughtEmoji(message);
+        ShowThoughtBubble = true;
+        _ = HideThoughtBubbleAfterDelayAsync(thoughtBubbleCts.Token);
+    }
+
+    private async Task HideThoughtBubbleAfterDelayAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(1800, cancellationToken);
+            ShowThoughtBubble = false;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private static string GetThoughtEmoji(string message)
+    {
+        var trimmed = message.TrimEnd();
+        if (trimmed.EndsWith('!'))
+        {
+            return "😢";
+        }
+
+        if (trimmed.EndsWith('?'))
+        {
+            return "🤔";
+        }
+
+        return "🙂";
+    }
+
+    private static List<string> NormalizeSuggestedOptions(IEnumerable<string>? options)
+    {
+        var normalized = options?
+            .Where(option => !string.IsNullOrWhiteSpace(option))
+            .Select(option => option.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(4)
+            .ToList() ?? [];
+
+        return normalized.Count > 0
+            ? normalized
+            :
+            [
+                "What can I check?",
+                "Check inventory for PRD200",
+                "Help me create invoice"
+            ];
+    }
+
+    private static List<string> BuildFormSubmitSuggestions(UnifiedAssistantForm form)
+    {
+        return form.Category switch
+        {
+            "Orders" =>
+            [
+                "Check order SO-1001",
+                "Create sales order",
+                "Help orders"
+            ],
+            "Invoices" =>
+            [
+                "Check unpaid invoices",
+                "Create invoice",
+                "Show sales report for April"
+            ],
+            "Inventory" =>
+            [
+                "Check inventory for PRD200",
+                "Create inventory item",
+                "Help inventory"
+            ],
+            "Employees" =>
+            [
+                "Give me the employee list",
+                "Create employee",
+                "Edit employee EMP-1001"
+            ],
+            _ =>
+            [
+                "What can I check?",
+                "Check inventory for PRD200",
+                "Help me create invoice"
+            ]
+        };
+    }
+
+    private async Task SafeInvokeVoidAsync(string identifier, params object?[] args)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync(identifier, args);
+        }
+        catch (JSException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
+    private async Task<bool> EnsureAvatarReadyAsync()
+    {
+        if (AvatarReady)
+        {
+            return true;
+        }
+
+        for (var attempt = 0; attempt < 60; attempt++)
+        {
+            try
+            {
+                if (await JS.InvokeAsync<bool>("eval", "!!(window.avatarAssistant && window.avatarAssistant.isReady && window.avatarAssistant.isReady())"))
+                {
+                    AvatarReady = true;
+                    return true;
+                }
+            }
+            catch (JSException)
+            {
+            }
+            catch (InvalidOperationException)
+            {
+            }
+
+            await Task.Delay(40);
+        }
+
+        return false;
+    }
+
+    private async Task FlushUiAsync()
+    {
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(16);
+    }
+
+    private async Task BeginProcessingAsync()
+    {
+        IsProcessing = true;
+        await FlushUiAsync();
+        await EnsureAvatarReadyAsync();
+        await SafeInvokeVoidAsync("avatarAssistant.beginProcessing");
+        await Task.Delay(16);
+    }
+
+    private async Task EndProcessingAsync()
+    {
+        IsProcessing = false;
+        await SafeInvokeVoidAsync("avatarAssistant.endProcessing");
+        await FlushUiAsync();
+    }
+
+    private async Task ScrollToBottom()
+    {
+        await Task.Delay(50);
+        await JS.InvokeVoidAsync("eval",
+            "var el=document.getElementById('chatHistoryBox'); if(el){el.scrollTop=el.scrollHeight;}");
+    }
+}
